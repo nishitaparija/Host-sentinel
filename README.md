@@ -3,9 +3,6 @@
 **Windows Host Security Posture Scanner**  
 MITRE ATT&CK Mapped · CVSS v3.1 Scored · Grafana Dashboard · HTML Report
 
-**Author:** Nishita Parija  
-**Version:** 1.1.0
-
 ---
 
 ## What This Is
