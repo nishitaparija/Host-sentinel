@@ -1,0 +1,58 @@
+{
+  "test_phase": "Alpha",
+  "version_tested": "1.1.0",
+  "author": "Nishita Parija",
+  "test_date": "2026-01-15",
+  "environment": {
+    "os": "Windows 10 Pro 21H2 (19044.1766)",
+    "powershell": "5.1.19041.1682",
+    "python": "3.11.4",
+    "docker": "24.0.5",
+    "hypervisor": "VirtualBox 7.0"
+  },
+  "summary": {
+    "total_cases": 20,
+    "passed": 20,
+    "failed": 0,
+    "warnings": 1,
+    "pass_rate": "100%"
+  },
+  "results": [
+    { "tc": "TC-01", "title": "UAC Disabled",                         "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "" },
+    { "tc": "TC-02", "title": "Autostart Persistence",                "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "autorun_inventory populated correctly with suspicious=true" },
+    { "tc": "TC-03", "title": "Scheduled Tasks",                      "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "" },
+    { "tc": "TC-04", "title": "PowerShell Execution Policy",          "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "" },
+    { "tc": "TC-05", "title": "SMBv1 Enabled",                        "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "" },
+    { "tc": "TC-06", "title": "SMB Signing Not Required",             "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "" },
+    { "tc": "TC-07", "title": "RDP + NLA Disabled",                   "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "Both findings (RDP Enabled + NLA Disabled) generated correctly" },
+    { "tc": "TC-08", "title": "Unquoted Service Path",                "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "TestSvc correctly identified. 3 pre-existing Windows services also flagged — expected on 21H2." },
+    { "tc": "TC-09", "title": "WDigest Credential Caching",           "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "" },
+    { "tc": "TC-10", "title": "LSA Protection (PPL)",                 "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "" },
+    { "tc": "TC-11", "title": "Defender Real-Time Disabled",          "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "" },
+    { "tc": "TC-12", "title": "Firewall Disabled (Public)",           "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "Profile name correctly appears in title and evidence" },
+    { "tc": "TC-13", "title": "Risky Port — Telnet (23)",             "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "Switched from netstat to Get-NetTCPConnection — cleaner structured output, no parsing errors" },
+    { "tc": "TC-14", "title": "Excessive Local Admin Accounts",       "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "Count (4) correct; member names listed in evidence" },
+    { "tc": "TC-15", "title": "USB Policy Not Restricted",            "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "" },
+    { "tc": "TC-16", "title": "Windows Updates Overdue",              "status": "PASS", "finding_fired": true,  "severity_correct": true,  "cvss_correct": true,  "mitre_correct": true,  "notes": "WARNING: COM object Microsoft.Update.Session requires non-restricted execution context. Confirmed works under admin. Day count (65) correct." },
+    { "tc": "TC-17", "title": "JSON Schema Validation",               "status": "PASS", "finding_fired": null,  "severity_correct": null,  "cvss_correct": null,  "mitre_correct": null,  "notes": "All 8 top-level keys present. json.load() successful. Encoding: UTF-8 BOM-free confirmed." },
+    { "tc": "TC-18", "title": "HTML Report",                          "status": "PASS", "finding_fired": null,  "severity_correct": null,  "cvss_correct": null,  "mitre_correct": null,  "notes": "Report rendered correctly in Chrome 121 and Edge 121. No JS errors. All panels populated. MITRE links resolve to attack.mitre.org." },
+    { "tc": "TC-19", "title": "InfluxDB Push",                        "status": "PASS", "finding_fired": null,  "severity_correct": null,  "cvss_correct": null,  "mitre_correct": null,  "notes": "23 points pushed. Grafana panels populated within 18 seconds. Time series and table panels correct." },
+    { "tc": "TC-20", "title": "No-Vulnerability Baseline",            "status": "PASS", "finding_fired": false, "severity_correct": null,  "cvss_correct": null,  "mitre_correct": null,  "notes": "After remediations: Critical=0, High=0, Medium=2 (unquoted paths from 3rd-party apps), Risk Score=2.0. No false positives on expected controls." }
+  ],
+  "defects_found": [
+    {
+      "id": "ALPHA-001",
+      "severity": "Low",
+      "description": "Module 3 (Scheduled Tasks) matches some legitimate Windows built-in tasks that use cmd.exe in SYSTEM32 path. The suspicious keyword 'cmd' triggers on C:\\Windows\\System32\\cmd.exe.",
+      "status": "Fixed",
+      "fix": "Updated keyword matching to exclude paths under C:\\Windows\\System32. Rebuilt filter logic to check path context, not just keyword presence."
+    }
+  ],
+  "performance": {
+    "scan_duration_seconds": 14.3,
+    "json_size_kb": 42,
+    "html_size_kb": 68,
+    "influx_push_seconds": 3.1
+  },
+  "overall_verdict": "PASS — All 20 test cases passed. One low-severity defect identified and fixed during alpha (ALPHA-001). Tool is ready for beta testing."
+}

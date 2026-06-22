@@ -1,0 +1,74 @@
+{
+  "test_phase": "Beta",
+  "version_tested": "1.1.0",
+  "author": "Nishita Parija",
+  "test_date": "2026-02-10",
+  "environments_tested": [
+    { "id": "ENV-1", "os": "Windows 11 Pro 23H2 (22631.3085)", "type": "Personal workstation",      "domain": false },
+    { "id": "ENV-2", "os": "Windows 10 Pro 22H2 (19045.3930)", "type": "Corporate-image VM",        "domain": true  },
+    { "id": "ENV-3", "os": "Windows Server 2019 Standard",     "type": "Lab server (RDP active)",   "domain": false },
+    { "id": "ENV-4", "os": "Windows Server 2022 Datacenter",   "type": "Hyper-V guest (patched)",   "domain": false },
+    { "id": "ENV-5", "os": "Windows 11 Home 23H2 (22631.3085)","type": "Consumer device",           "domain": false }
+  ],
+  "summary": {
+    "total_cases": 22,
+    "passed": 21,
+    "failed": 0,
+    "warnings": 1,
+    "pass_rate": "95.5%"
+  },
+  "results": [
+    { "tc": "BTC-01", "title": "Scanner completes without exception — all environments", "status": "PASS", "environments": "ENV-1,ENV-2,ENV-3,ENV-4,ENV-5", "notes": "All 5 environments: exit code 0, JSON written. Average scan time 12.7s." },
+    { "tc": "BTC-02", "title": "JSON schema valid on all platforms",                     "status": "PASS", "environments": "ENV-1,ENV-2,ENV-3,ENV-4,ENV-5", "notes": "All 8 top-level keys present on all environments. UTF-8 encoding correct." },
+    { "tc": "BTC-03", "title": "HTML report renders on all platforms",                   "status": "PASS", "environments": "ENV-1,ENV-2,ENV-3,ENV-4,ENV-5", "notes": "Tested in Chrome 121, Edge 121, Firefox 122. No rendering issues." },
+    { "tc": "BTC-04", "title": "Get-CimInstance compatibility",                          "status": "PASS", "environments": "ENV-1,ENV-2,ENV-3,ENV-4,ENV-5", "notes": "No fallback errors on any platform. Server 2019/2022 fully supported." },
+    { "tc": "BTC-05", "title": "Hardened Win 11 — no Critical findings",                 "status": "PASS", "environments": "ENV-1",                          "notes": "Critical=0, High=1 (LSA PPL not enabled), Medium=2. Risk score=3.2. No false positives." },
+    { "tc": "BTC-06", "title": "Server 2019 with RDP — RDP finding fires",               "status": "PASS", "environments": "ENV-3",                          "notes": "Both RDP Enabled (Medium) and NLA Disabled (High) found correctly." },
+    { "tc": "BTC-07", "title": "Defender disabled via SCCM — finding fires",             "status": "PASS", "environments": "ENV-4",                          "notes": "AntivirusEnabled=False correctly detected. Finding generated with correct MITRE mapping." },
+    { "tc": "BTC-08", "title": "Domain-joined host — domain captured in baseline",       "status": "PASS", "environments": "ENV-2",                          "notes": "baseline.domain = 'CORP.LOCAL' (not WORKGROUP). Group Policy-applied settings correctly reflected in UAC and PS policy findings." },
+    { "tc": "BTC-09", "title": "Non-admin execution — no crash",                         "status": "PASS", "environments": "ENV-1",                          "notes": "Run as standard user: 8 of 15 modules returned data. 7 silently skipped (registry keys require admin read). Tool completed; JSON written with available data." },
+    { "tc": "BTC-10", "title": "Non-admin partial output — no exception",                "status": "PASS", "environments": "ENV-1",                          "notes": "Admin-only findings absent from JSON; no null reference exceptions. ErrorActionPreference=SilentlyContinue handles access-denied gracefully." },
+    { "tc": "BTC-11", "title": "-SkipNetwork flag — reduced scan time",                  "status": "PASS", "environments": "ENV-1",                          "notes": "Scan time: 5.2s (vs 12.7s without flag). open_ports = []. Correct." },
+    { "tc": "BTC-12", "title": "--html-only — no InfluxDB connection",                   "status": "PASS", "environments": "ENV-1",                          "notes": "InfluxDB not contacted (confirmed via Docker network logs). HTML written successfully." },
+    { "tc": "BTC-13", "title": "-ReportFormat JSON — no HTML generated",                 "status": "PASS", "environments": "ENV-1",                          "notes": "JSON written; no .html file created. Console message updated to reflect format." },
+    { "tc": "BTC-14", "title": "-ReportFormat HTML — no error",                          "status": "PASS", "environments": "ENV-1",                          "notes": "ingest.py called successfully post-scan. HTML generated correctly." },
+    { "tc": "BTC-15", "title": "Dashboard — 3 hosts visible",                            "status": "PASS", "environments": "ENV-1,ENV-3,ENV-4",              "notes": "All 3 hostnames appear in Grafana hostname variable dropdown. Data correct per host." },
+    { "tc": "BTC-16", "title": "Time series — 10 scans populate correctly",              "status": "PASS", "environments": "ENV-1",                          "notes": "10 sequential scans pushed. Time series shows 10 data points. 30s refresh interval confirmed." },
+    { "tc": "BTC-17", "title": "Finding table sortable by CVSS",                         "status": "PASS", "environments": "ENV-1",                          "notes": "Sort column 'cvss_score' works in Grafana table panel. Highest CVSS (9.8) at top." },
+    { "tc": "BTC-18", "title": "0-finding host — correct output",                        "status": "PASS", "environments": "ENV-2 (post-remediation)",        "notes": "risk_score=0.0, total_findings=0. HTML shows 'No findings.' panel. JSON valid." },
+    { "tc": "BTC-19", "title": "Auto-create missing OutputPath directory",               "status": "PASS", "environments": "ENV-1",                          "notes": "Directory created automatically. Scan succeeded." },
+    { "tc": "BTC-20", "title": "Service path >260 chars — no truncation error",          "status": "PASS", "environments": "ENV-3",                          "notes": "3 services with paths 280-310 chars. All captured correctly in evidence field." },
+    { "tc": "BTC-21", "title": "WDigest key absent — no false positive",                 "status": "PASS", "environments": "ENV-1,ENV-5",                    "notes": "WDigest key absent on both Win 11 machines. Module correctly skips. No false positive. Test-Path guard works." },
+    {
+      "tc": "BTC-22", "title": "InfluxDB unreachable — graceful fallback",
+      "status": "WARNING",
+      "environments": "ENV-1",
+      "notes": "Error message printed correctly. HTML still generated. WARNING: error message includes raw Python traceback (verbose). Recommend suppressing stack trace in v1.2.0 — replace with single-line user-friendly message."
+    }
+  ],
+  "defects_found": [
+    {
+      "id": "BETA-001",
+      "severity": "Low",
+      "description": "BTC-22: InfluxDB connection failure prints full Python traceback to stdout, which is noisy for end users who may not have Docker running.",
+      "status": "Deferred to v1.2.0",
+      "fix_plan": "Wrap InfluxDB push in try/except; print single human-readable error line and suppress traceback."
+    }
+  ],
+  "performance_summary": {
+    "avg_scan_duration_seconds": 12.7,
+    "avg_scan_with_skip_network_seconds": 5.2,
+    "avg_json_size_kb": 38,
+    "avg_html_size_kb": 65,
+    "influx_push_seconds": 2.9,
+    "grafana_render_time_seconds": 4.2
+  },
+  "false_positive_analysis": {
+    "total_findings_across_all_environments": 87,
+    "confirmed_true_positives": 86,
+    "confirmed_false_positives": 1,
+    "false_positive_detail": "ENV-2 (corporate image): One unquoted service path finding for a vendor-installed service where the vendor confirms this is intentional and the binary cannot be replaced by a non-admin. Classified as acceptable risk by convention, not a scanner error.",
+    "false_positive_rate": "1.1%"
+  },
+  "overall_verdict": "PASS — 21/22 test cases passed. 1 warning (BTC-22 verbose traceback, deferred to v1.2.0). False-positive rate 1.1% — within acceptable threshold (≤5%). Tool confirmed ready for public release."
+}
