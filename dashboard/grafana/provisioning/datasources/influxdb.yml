@@ -1,0 +1,16 @@
+apiVersion: 1
+
+datasources:
+  - name: InfluxDB-Sentinel
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    jsonData:
+      version: Flux
+      organization: sentinel-org
+      defaultBucket: host-sentinel
+      tlsSkipVerify: true
+    secureJsonData:
+      token: host-sentinel-token
+    isDefault: true
+    editable: true

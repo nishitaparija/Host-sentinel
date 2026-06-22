@@ -1,0 +1,270 @@
+{
+  "__inputs": [],
+  "__requires": [
+    { "type": "grafana",    "id": "grafana",  "name": "Grafana",  "version": "10.4.0" },
+    { "type": "datasource", "id": "influxdb", "name": "InfluxDB", "version": "1.0.0"  }
+  ],
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "title": "HOST-SENTINEL · Security Posture",
+  "tags": ["security", "host-sentinel", "mitre"],
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-24h", "to": "now" },
+  "timepicker": {},
+  "panels": [
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "HOST-SENTINEL · Windows Security Posture Dashboard",
+      "type": "row"
+    },
+
+    {
+      "datasource": "InfluxDB-Sentinel",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "green",  "value": null },
+            { "color": "yellow", "value": 4 },
+            { "color": "orange", "value": 7 },
+            { "color": "red",    "value": 9 }
+          ]},
+          "unit": "none",
+          "mappings": []
+        }
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 0, "y": 1 },
+      "id": 1,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "auto" },
+      "title": "Risk Score / 10",
+      "type": "stat",
+      "targets": [{
+        "datasource": "InfluxDB-Sentinel",
+        "query": "from(bucket: \"host-sentinel\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"scan_summary\") |> filter(fn: (r) => r._field == \"risk_score\") |> last()"
+      }]
+    },
+
+    {
+      "datasource": "InfluxDB-Sentinel",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "#E53935" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "green", "value": null }, { "color": "red", "value": 1 }
+          ]},
+          "unit": "none"
+        }
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 4, "y": 1 },
+      "id": 2,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "Critical Findings",
+      "type": "stat",
+      "targets": [{
+        "datasource": "InfluxDB-Sentinel",
+        "query": "from(bucket: \"host-sentinel\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"scan_summary\") |> filter(fn: (r) => r._field == \"critical\") |> last()"
+      }]
+    },
+
+    {
+      "datasource": "InfluxDB-Sentinel",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "#FB8C00" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "green", "value": null }, { "color": "orange", "value": 1 }
+          ]},
+          "unit": "none"
+        }
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 9, "y": 1 },
+      "id": 3,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "High Findings",
+      "type": "stat",
+      "targets": [{
+        "datasource": "InfluxDB-Sentinel",
+        "query": "from(bucket: \"host-sentinel\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"scan_summary\") |> filter(fn: (r) => r._field == \"high\") |> last()"
+      }]
+    },
+
+    {
+      "datasource": "InfluxDB-Sentinel",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "#FDD835" },
+          "unit": "none"
+        }
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 14, "y": 1 },
+      "id": 4,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "Medium Findings",
+      "type": "stat",
+      "targets": [{
+        "datasource": "InfluxDB-Sentinel",
+        "query": "from(bucket: \"host-sentinel\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"scan_summary\") |> filter(fn: (r) => r._field == \"medium\") |> last()"
+      }]
+    },
+
+    {
+      "datasource": "InfluxDB-Sentinel",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "#43A047" },
+          "unit": "none"
+        }
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 19, "y": 1 },
+      "id": 5,
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "Low Findings",
+      "type": "stat",
+      "targets": [{
+        "datasource": "InfluxDB-Sentinel",
+        "query": "from(bucket: \"host-sentinel\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"scan_summary\") |> filter(fn: (r) => r._field == \"low\") |> last()"
+      }]
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 6 },
+      "id": 101,
+      "title": "Trend & Distribution",
+      "type": "row"
+    },
+
+    {
+      "datasource": "InfluxDB-Sentinel",
+      "fieldConfig": {
+        "defaults": { "unit": "none", "custom": { "lineWidth": 2, "fillOpacity": 15 } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "critical" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#E53935" } }] },
+          { "matcher": { "id": "byName", "options": "high"     }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#FB8C00" } }] },
+          { "matcher": { "id": "byName", "options": "medium"   }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#FDD835" } }] },
+          { "matcher": { "id": "byName", "options": "low"      }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#43A047" } }] }
+        ]
+      },
+      "gridPos": { "h": 8, "w": 16, "x": 0, "y": 7 },
+      "id": 6,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi" } },
+      "title": "Finding Severity Over Time",
+      "type": "timeseries",
+      "targets": [
+        { "datasource": "InfluxDB-Sentinel", "query": "from(bucket:\"host-sentinel\") |> range(start:-24h) |> filter(fn:(r) => r._measurement==\"scan_summary\" and r._field==\"critical\") |> aggregateWindow(every:5m,fn:last,createEmpty:false)", "refId": "A" },
+        { "datasource": "InfluxDB-Sentinel", "query": "from(bucket:\"host-sentinel\") |> range(start:-24h) |> filter(fn:(r) => r._measurement==\"scan_summary\" and r._field==\"high\")     |> aggregateWindow(every:5m,fn:last,createEmpty:false)", "refId": "B" },
+        { "datasource": "InfluxDB-Sentinel", "query": "from(bucket:\"host-sentinel\") |> range(start:-24h) |> filter(fn:(r) => r._measurement==\"scan_summary\" and r._field==\"medium\")   |> aggregateWindow(every:5m,fn:last,createEmpty:false)", "refId": "C" },
+        { "datasource": "InfluxDB-Sentinel", "query": "from(bucket:\"host-sentinel\") |> range(start:-24h) |> filter(fn:(r) => r._measurement==\"scan_summary\" and r._field==\"low\")      |> aggregateWindow(every:5m,fn:last,createEmpty:false)", "refId": "D" }
+      ]
+    },
+
+    {
+      "datasource": "InfluxDB-Sentinel",
+      "fieldConfig": { "defaults": { "unit": "none" } },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 7 },
+      "id": 7,
+      "options": {
+        "pieType": "donut",
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "single" }
+      },
+      "title": "MITRE Technique Distribution",
+      "type": "piechart",
+      "targets": [{
+        "datasource": "InfluxDB-Sentinel",
+        "query": "from(bucket:\"host-sentinel\") |> range(start:-24h) |> filter(fn:(r) => r._measurement==\"finding\") |> group(columns:[\"mitre_id\"]) |> count() |> rename(columns:{_value:\"count\"})"
+      }]
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 15 },
+      "id": 102,
+      "title": "Finding Details",
+      "type": "row"
+    },
+
+    {
+      "datasource": "InfluxDB-Sentinel",
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "left", "cellOptions": { "type": "auto" } } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "severity" }, "properties": [{ "id": "custom.width", "value": 90 }] },
+          { "matcher": { "id": "byName", "options": "cvss_score" }, "properties": [{ "id": "custom.width", "value": 70 }, { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "green", "value": null },{ "color": "yellow", "value": 4 },{ "color": "orange", "value": 7 },{ "color": "red", "value": 9 }] } }, { "id": "custom.displayMode", "value": "color-background" } ] },
+          { "matcher": { "id": "byName", "options": "mitre_id"  }, "properties": [{ "id": "custom.width", "value": 100 }] }
+        ]
+      },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 16 },
+      "id": 8,
+      "options": { "footer": { "show": false }, "showHeader": true, "sortBy": [{ "desc": true, "displayName": "cvss_score" }] },
+      "title": "All Findings (sorted by CVSS)",
+      "type": "table",
+      "targets": [{
+        "datasource": "InfluxDB-Sentinel",
+        "query": "from(bucket:\"host-sentinel\") |> range(start:-24h) |> filter(fn:(r) => r._measurement==\"finding\") |> pivot(rowKey:[\"_time\"],columnKey:[\"_field\"],valueColumn:\"_value\") |> keep(columns:[\"hostname\",\"severity\",\"mitre_id\",\"title\",\"cvss_score\",\"evidence\"])"
+      }]
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 28 },
+      "id": 103,
+      "title": "Risk Score Gauge",
+      "type": "row"
+    },
+
+    {
+      "datasource": "InfluxDB-Sentinel",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 10,
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "green",  "value": null },
+            { "color": "yellow", "value": 4 },
+            { "color": "orange", "value": 7 },
+            { "color": "red",    "value": 9 }
+          ]},
+          "unit": "none"
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 29 },
+      "id": 9,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "orientation": "auto", "showThresholdLabels": true, "showThresholdMarkers": true },
+      "title": "Current Risk Score",
+      "type": "gauge",
+      "targets": [{
+        "datasource": "InfluxDB-Sentinel",
+        "query": "from(bucket:\"host-sentinel\") |> range(start:-24h) |> filter(fn:(r) => r._measurement==\"scan_summary\" and r._field==\"risk_score\") |> last()"
+      }]
+    },
+
+    {
+      "datasource": "InfluxDB-Sentinel",
+      "fieldConfig": {
+        "defaults": { "unit": "none" },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "risk_score" }, "properties": [{ "id": "custom.width", "value": 90 }] }
+        ]
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 29 },
+      "id": 10,
+      "options": { "footer": { "show": false }, "showHeader": true },
+      "title": "Scan History",
+      "type": "table",
+      "targets": [{
+        "datasource": "InfluxDB-Sentinel",
+        "query": "from(bucket:\"host-sentinel\") |> range(start:-7d) |> filter(fn:(r) => r._measurement==\"scan_summary\") |> pivot(rowKey:[\"_time\"],columnKey:[\"_field\"],valueColumn:\"_value\") |> keep(columns:[\"_time\",\"hostname\",\"critical\",\"high\",\"medium\",\"low\",\"total\",\"risk_score\"]) |> sort(columns:[\"_time\"],desc:true)"
+      }]
+    }
+
+  ]
+}

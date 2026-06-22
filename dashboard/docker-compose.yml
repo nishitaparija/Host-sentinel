@@ -1,0 +1,56 @@
+version: "3.8"
+
+# HOST-SENTINEL: Local dashboard stack — Grafana + InfluxDB
+#
+# Usage:
+#   cd dashboard
+#   docker-compose up -d
+#
+# Grafana  → http://localhost:3000  (admin / sentinel)
+# InfluxDB → http://localhost:8086  (admin / sentinel123)
+#
+# Author: Nishita Parija | github.com/nishitaparija/host-sentinel
+
+services:
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: sentinel-influxdb
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE:        setup
+      DOCKER_INFLUXDB_INIT_USERNAME:    admin
+      DOCKER_INFLUXDB_INIT_PASSWORD:    sentinel123
+      DOCKER_INFLUXDB_INIT_ORG:         sentinel-org
+      DOCKER_INFLUXDB_INIT_BUCKET:      host-sentinel
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: host-sentinel-token
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8086/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: sentinel-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER:     admin
+      GF_SECURITY_ADMIN_PASSWORD: sentinel
+      GF_USERS_ALLOW_SIGN_UP:     "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      influxdb:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  influxdb_data:
+  grafana_data:
